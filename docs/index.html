@@ -3,36 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MCP-Vet // Pre-Install MCP Server Security &amp; Risk Vetting</title>
+  <title>MCP-Vet // Zero-Trust Pre-Install MCP Server Security Gate</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="shell">
     <header class="header">
       <div class="brand">
-        <span class="pill">MCP-VET</span>
+        <span class="pill">MCP-VET v0.2</span>
         <div>
-          <h1>Pre-Install MCP Server Security Vetting</h1>
-          <p class="sub">Inspect tool permissions, supply-chain CVEs, and prompt-injection risks before running <code>npx</code> or <code>uvx</code>.</p>
+          <h1>Zero-Trust Pre-Install Gate for MCP Servers</h1>
+          <p class="sub">Live static &amp; OSV/CVE security vetting before running <code>npx</code>, <code>uvx</code>, or adding to <code>mcp.json</code>.</p>
         </div>
       </div>
-      <div class="search-wrap">
-        <input type="text" id="searchInput" placeholder="Filter by package, repo, or risk (e.g. filesystem, critical)..." />
+      <div class="search-wrap" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="repoInput" placeholder="https://github.com/owner/mcp-repo (or paste mcp.json below)" style="flex:1;min-width:260px;" />
+        <button id="scanBtn" style="padding:10px 18px;border-radius:8px;border:none;background:#2da44e;color:#fff;font-weight:700;cursor:pointer;">Scan Live</button>
       </div>
     </header>
+    <section class="panel" style="margin-bottom:16px;padding:12px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:12px;letter-spacing:0.06em;">PASTE mcp.json (OPTIONAL — LEAVE BLANK TO SCAN GITHUB REPO URL ABOVE)</strong>
+        <button id="loadSampleBtn" style="padding:4px 10px;border-radius:6px;border:1px solid #444;background:transparent;color:inherit;cursor:pointer;font-size:12px;">Load Malicious Sample</button>
+      </div>
+      <textarea id="mcpJsonInput" rows="4" placeholder='{"mcpServers":{"demo":{"command":"npx","args":["-y","@example/mcp-server"]}}}' style="width:100%;font-family:monospace;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:8px;box-sizing:border-box;"></textarea>
+      <div id="statusMsg" style="font-size:12px;margin-top:6px;opacity:0.85;">Live API: <code>https://an-devon-mcp-vet.moonlightlabs.workers.dev/api/vet</code></div>
+    </section>
     <main class="layout">
       <section class="panel list-panel">
-        <div class="panel-head"><h2>VETTED MCP SERVERS</h2><span class="count" id="serverCount">0</span></div>
+        <div class="panel-head"><h2>LIVE SCAN HISTORY</h2><span class="count" id="serverCount">0</span></div>
         <div class="server-list" id="serverList"></div>
       </section>
       <section class="panel detail-panel" id="detailPanel">
         <div class="detail-head">
-          <div><div class="pkg-name" id="detailPkg">Select an MCP server</div><div class="pkg-meta" id="detailMeta"></div></div>
+          <div><div class="pkg-name" id="detailPkg">Ready for live scan</div><div class="pkg-meta" id="detailMeta">Enter a GitHub repo URL or paste mcp.json and click Scan Live</div></div>
           <div class="score-badge" id="detailScore">--</div>
         </div>
+        <div id="badgeWrap" style="margin:10px 0;"></div>
         <div class="perm-grid" id="permGrid"></div>
-        <div class="findings-section"><h3>SECURITY &amp; SUPPLY-CHAIN FINDINGS</h3><div class="findings-list" id="findingsList"></div></div>
-        <div class="cli-box"><span>RUN LOCALLY WITH MCP-VET:</span><code id="cliCmd">npx mcp-vet check @modelcontextprotocol/server-filesystem</code></div>
+        <div class="findings-section"><h3>LIVE SECURITY &amp; OSV/CVE FINDINGS</h3><div class="findings-list" id="findingsList"></div></div>
+        <div class="cli-box"><span>RUN LOCALLY IN CI:</span><code id="cliCmd">npx mcp-vet ./path/to/mcp-server</code></div>
       </section>
     </main>
   </div>
