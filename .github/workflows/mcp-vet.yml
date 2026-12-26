@@ -1,0 +1,22 @@
+name: MCP-Vet Pre-Install Security Gate
+on:
+  pull_request:
+    paths:
+      - '**/mcp.json'
+      - '**/package.json'
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.ts'
+      - '**/*.py'
+
+jobs:
+  mcp-vet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run MCP-Vet Static & mcp.json Gate
+        run: |
+          npx --yes github:TheMoonlightLabs/mcp-vet .
