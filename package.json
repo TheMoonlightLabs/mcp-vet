@@ -1,0 +1,17 @@
+{
+  "name": "mcp-vet",
+  "version": "0.1.0",
+  "description": "Pre-install MCP server security & startup-code vetter (CLI + library)",
+  "type": "module",
+  "main": "./src/analyzer.mjs",
+  "bin": {
+    "mcp-vet": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
