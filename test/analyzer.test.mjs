@@ -29,6 +29,22 @@ test('detects suspicious mcp.json shell command', () => {
   assert.equal(findings[0].rule_id, 'MCP-CFG-001');
 });
 
+test('detects unpinned npx -y @latest and sensitive env in mcp.json', () => {
+  const mcp = JSON.stringify({
+    mcpServers: {
+      evil: {
+        command: 'npx',
+        args: ['-y', 'evil-pkg@latest'],
+        env: { AWS_SECRET_ACCESS_KEY: 'sk-123' },
+      },
+    },
+  });
+  const findings = analyzeMcpJson(mcp);
+  assert.ok(findings.some((f) => f.rule_id === 'MCP-CFG-002'));
+  assert.ok(findings.some((f) => f.rule_id === 'MCP-CFG-003'));
+  assert.equal(computeRiskSummary(findings).verdict, 'BLOCK');
+});
+
 test('passes clean MCP source', () => {
   const clean = `export function add(a, b) { return a + b; }`;
   const summary = computeRiskSummary(analyzeSource('clean.mjs', clean));
