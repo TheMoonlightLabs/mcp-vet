@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP-Vet // Pre-Install MCP Server Security &amp; Risk Vetting</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <span class="pill">MCP-VET</span>
+        <div>
+          <h1>Pre-Install MCP Server Security Vetting</h1>
+          <p class="sub">Inspect tool permissions, supply-chain CVEs, and prompt-injection risks before running <code>npx</code> or <code>uvx</code>.</p>
+        </div>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Filter by package, repo, or risk (e.g. filesystem, critical)..." />
+      </div>
+    </header>
+    <main class="layout">
+      <section class="panel list-panel">
+        <div class="panel-head"><h2>VETTED MCP SERVERS</h2><span class="count" id="serverCount">0</span></div>
+        <div class="server-list" id="serverList"></div>
+      </section>
+      <section class="panel detail-panel" id="detailPanel">
+        <div class="detail-head">
+          <div><div class="pkg-name" id="detailPkg">Select an MCP server</div><div class="pkg-meta" id="detailMeta"></div></div>
+          <div class="score-badge" id="detailScore">--</div>
+        </div>
+        <div class="perm-grid" id="permGrid"></div>
+        <div class="findings-section"><h3>SECURITY &amp; SUPPLY-CHAIN FINDINGS</h3><div class="findings-list" id="findingsList"></div></div>
+        <div class="cli-box"><span>RUN LOCALLY WITH MCP-VET:</span><code id="cliCmd">npx mcp-vet check @modelcontextprotocol/server-filesystem</code></div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
