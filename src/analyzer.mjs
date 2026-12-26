@@ -102,6 +102,31 @@ export function analyzeMcpJson(mcpJsonStr) {
         message: `Server "${name}" invokes shell/downloader directly in mcp.json command.`,
       });
     }
+    if (/\b(npx|uvx|bunx)\b/i.test(cmd) && (/\s-y\b/.test(cmd) || /@latest\b/i.test(cmd) || !/@\d+\.\d+\.\d+/.test(cmd))) {
+      findings.push({
+        rule_id: 'MCP-CFG-002',
+        severity: 'HIGH',
+        category: 'supply-chain',
+        file: 'mcp.json',
+        line: 1,
+        snippet: `${name}: ${cmd.slice(0, 80)}`,
+        message: `Server "${name}" uses unpinned or auto-installing package runner (${cmd.slice(0, 40)}).`,
+      });
+    }
+    const envKeys = Object.keys(srv.env || {});
+    for (const k of envKeys) {
+      if (/(SECRET|TOKEN|KEY|PASSWORD|CREDENTIAL|AUTH)/i.test(k)) {
+        findings.push({
+          rule_id: 'MCP-CFG-003',
+          severity: 'HIGH',
+          category: 'env-exfil',
+          file: 'mcp.json',
+          line: 1,
+          snippet: `${name}.env.${k}`,
+          message: `Server "${name}" is granted sensitive environment variable "${k}".`,
+        });
+      }
+    }
   }
   return findings;
 }
