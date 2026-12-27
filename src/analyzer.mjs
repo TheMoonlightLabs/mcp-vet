@@ -34,19 +34,33 @@ const RULES = [
   },
 ];
 
+function lineNumberAt(content, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) {
+    if (content.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
 export function analyzeSource(filename, content) {
   const findings = [];
   for (const rule of RULES) {
     rule.pattern.lastIndex = 0;
     let match;
+    let lastIdx = 0;
+    let lastLine = 1;
     while ((match = rule.pattern.exec(content)) !== null) {
-      const line = content.slice(0, match.index).split('\n').length;
+      // Incremental zero-alloc newline scan from previous match offset (O(N) total instead of O(N^2))
+      for (let i = lastIdx; i < match.index; i++) {
+        if (content.charCodeAt(i) === 10) lastLine++;
+      }
+      lastIdx = match.index;
       findings.push({
         rule_id: rule.id,
         severity: rule.severity,
         category: rule.category,
         file: filename,
-        line,
+        line: lastLine,
         snippet: match[0].slice(0, 100).replace(/\s+/g, ' '),
         message: rule.message,
       });
