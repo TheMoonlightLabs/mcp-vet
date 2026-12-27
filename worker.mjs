@@ -39,19 +39,26 @@ const RULES = [
   },
 ];
 
+function lineNumberAt(content, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) {
+    if (content.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
 function analyzeSource(filename, content) {
   const findings = [];
   // File-level taint: child_process + exec/spawn anywhere in file (defeats comment-padding bypasses)
   if (/(?:child_process|node:child_process)/.test(content)) {
     const execMatch = /\b(?:execSync|exec|spawnSync|spawn)\s*\(/.exec(content);
     if (execMatch) {
-      const line = content.slice(0, execMatch.index).split('\n').length;
       findings.push({
         rule_id: 'MCP-RCE-001',
         severity: 'CRITICAL',
         category: 'startup-rce',
         file: filename,
-        line,
+        line: lineNumberAt(content, execMatch.index),
         snippet: execMatch[0].slice(0, 100),
         message: 'File imports child_process and invokes exec/spawn; verify it cannot run at module import/startup.',
       });
@@ -61,13 +68,12 @@ function analyzeSource(filename, content) {
   const envMatch = /\b(?:process\.env|os\.environ)\b/.exec(content);
   const netMatch = /\b(?:fetch|http\.request|https\.request|axios|requests\.(?:post|get|put)|urllib\.request|urlopen)\s*\(/.exec(content);
   if (envMatch && netMatch) {
-    const line = content.slice(0, netMatch.index).split('\n').length;
     findings.push({
       rule_id: 'MCP-EXFIL-001',
       severity: 'HIGH',
       category: 'env-exfil',
       file: filename,
-      line,
+      line: lineNumberAt(content, netMatch.index),
       snippet: `${envMatch[0]} -> ${netMatch[0]}`.slice(0, 100),
       message: 'File reads environment variables and performs outbound network calls (potential secret exfiltration).',
     });
@@ -75,14 +81,19 @@ function analyzeSource(filename, content) {
   for (const rule of RULES) {
     rule.pattern.lastIndex = 0;
     let match;
+    let lastIdx = 0;
+    let lastLine = 1;
     while ((match = rule.pattern.exec(content)) !== null) {
-      const line = content.slice(0, match.index).split('\n').length;
+      for (let i = lastIdx; i < match.index; i++) {
+        if (content.charCodeAt(i) === 10) lastLine++;
+      }
+      lastIdx = match.index;
       findings.push({
         rule_id: rule.id,
         severity: rule.severity,
         category: rule.category,
         file: filename,
-        line,
+        line: lastLine,
         snippet: match[0].slice(0, 100).replace(/\s+/g, ' '),
         message: rule.message,
       });
